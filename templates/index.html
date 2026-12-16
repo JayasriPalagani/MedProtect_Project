@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}MedProtect | Home{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <h1>Secure Medical Image Authentication</h1>
+  <p>Hide patient information inside a medical image using interpolation-based
+     reversible data hiding, then verify the image later and recover the
+     original exactly.</p>
+</section>
+
+<section class="cards">
+  <div class="card">
+    <h2>Protect an Image</h2>
+    <p>Upload a medical image, enter patient details and download a protected image.</p>
+    <a class="btn" href="{{ url_for('protect') }}">Go to Protect</a>
+  </div>
+  <div class="card">
+    <h2>Verify an Image</h2>
+    <p>Upload a protected image to check for tampering, read the patient details and recover the original.</p>
+    <a class="btn" href="{{ url_for('verify') }}">Go to Verify</a>
+  </div>
+</section>
+{% endblock %}

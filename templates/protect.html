@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}MedProtect | Protect{% endblock %}
+
+{% block content %}
+<h1>Protect Medical Image</h1>
+
+{% if error %}
+  <div class="alert error">{{ error }}</div>
+{% endif %}
+
+<form method="POST" enctype="multipart/form-data" class="panel">
+  <label for="image">Medical image (PNG, JPG, BMP)</label>
+  <input type="file" id="image" name="image" accept=".png,.jpg,.jpeg,.bmp" required data-preview="preview">
+  <img id="preview" class="preview" alt="" hidden>
+
+  <label for="patient_id">Patient ID</label>
+  <input type="text" id="patient_id" name="patient_id" maxlength="50" required value="{{ form.get('patient_id', '') }}">
+
+  <label for="patient_name">Patient Name</label>
+  <input type="text" id="patient_name" name="patient_name" maxlength="100" required value="{{ form.get('patient_name', '') }}">
+
+  <label for="diagnosis">Diagnosis</label>
+  <input type="text" id="diagnosis" name="diagnosis" maxlength="200" required value="{{ form.get('diagnosis', '') }}">
+
+  <label for="doctor">Doctor Details</label>
+  <input type="text" id="doctor" name="doctor" maxlength="100" required value="{{ form.get('doctor', '') }}">
+
+  <button type="submit" class="btn">Protect Image</button>
+</form>
+
+{% if result %}
+<section class="panel result">
+  <div class="alert success">Image protected successfully. The self-check passed: the original image was recovered exactly.</div>
+
+  <div class="grid-2">
+    <figure>
+      <img src="{{ url_for('files', name=result.original_name) }}" alt="Original (normalized)">
+      <figcaption>Original (normalized), {{ result.normalized_size }}</figcaption>
+    </figure>
+    <figure>
+      <img src="{{ url_for('files', name=result.protected_name) }}" alt="Protected image">
+      <figcaption>Protected image, {{ result.protected_size }}</figcaption>
+    </figure>
+  </div>
+
+  <h2>Details</h2>
+  <table class="info">
+    <tr><th>Uploaded size</th><td>{{ result.uploaded_size }}</td></tr>
+    <tr><th>Token size</th><td>{{ result.token_bytes }} bytes</td></tr>
+    <tr><th>Embedding capacity</th><td>{{ result.capacity_bytes }} bytes</td></tr>
+  </table>
+
+  <h2>Image quality (interpolated cover image vs protected image)</h2>
+  <table class="info">
+    <tr><th>MSE</th><td>{{ result.mse }}</td></tr>
+    <tr><th>PSNR</th><td>{{ result.psnr }}</td></tr>
+    <tr><th>SSIM</th><td>{{ result.ssim }}</td></tr>
+  </table>
+  <p class="note">The protected image is larger than the original because the method builds a (3N-2) x (3N-2) interpolated image. Keep it as PNG. Saving it as JPEG would destroy the hidden data.</p>
+
+  <a class="btn" href="{{ url_for('files', name=result.protected_name, download=1) }}">Download Protected Image</a>
+</section>
+{% endif %}
+{% endblock %}

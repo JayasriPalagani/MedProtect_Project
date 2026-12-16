@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}MedProtect | Verify{% endblock %}
+
+{% block content %}
+<h1>Verify Protected Image</h1>
+
+{% if error %}
+  <div class="alert error">{{ error }}</div>
+{% endif %}
+
+<form method="POST" enctype="multipart/form-data" class="panel">
+  <label for="image">Protected image (PNG only)</label>
+  <input type="file" id="image" name="image" accept=".png" required data-preview="preview">
+  <img id="preview" class="preview" alt="" hidden>
+
+  <button type="submit" class="btn">Verify Image</button>
+</form>
+
+{% if result %}
+<section class="panel result">
+
+  {% if result.authentic %}
+    <span class="status ok">AUTHENTIC</span>
+    <div class="alert success">{{ result.reason }} All verification checks passed.</div>
+
+    <h2>Extracted patient information</h2>
+    <table class="info">
+      <tr><th>Patient ID</th><td>{{ result.details.patient_id }}</td></tr>
+      <tr><th>Patient Name</th><td>{{ result.details.patient_name }}</td></tr>
+      <tr><th>Diagnosis</th><td>{{ result.details.diagnosis }}</td></tr>
+      <tr><th>Doctor Details</th><td>{{ result.details.doctor }}</td></tr>
+    </table>
+
+    <h2>Recovered original image</h2>
+    <figure class="single">
+      <img src="{{ url_for('files', name=result.recovered_name) }}" alt="Recovered original image">
+      <figcaption>Recovered original, {{ result.recovered_size }} (protected image was {{ result.size }})</figcaption>
+    </figure>
+
+    <p class="note">The embedded image fingerprint (SHA-256) matches the recovered image, and the protected image matches a fresh re-protection of it pixel for pixel.</p>
+
+    <a class="btn" href="{{ url_for('files', name=result.recovered_name, download=1) }}">Download Recovered Original</a>
+
+  {% else %}
+    <span class="status bad">TAMPERED OR INVALID</span>
+    <div class="alert error">
+      <strong>Warning:</strong> this image failed verification and must not be trusted.
+    </div>
+
+    <table class="info">
+      <tr><th>Reason</th><td>{{ result.reason }}</td></tr>
+      <tr><th>Failed at</th><td>Step {{ result.failed_step }}: {{ result.failed_step_name }}</td></tr>
+      <tr><th>Image size</th><td>{{ result.size }}</td></tr>
+    </table>
+
+    <p class="note">Possible causes: the image was edited, cropped, resized, re-saved as JPEG, or it was never protected by MedProtect. No patient details or recovered image are shown for a failed image.</p>
+  {% endif %}
+
+</section>
+{% endif %}
+{% endblock %}
